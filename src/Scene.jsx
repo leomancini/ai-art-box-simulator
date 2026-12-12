@@ -29,7 +29,8 @@ const ROCKER_AT = new THREE.Vector3(0, 27.8, -142.6); // on the back face, upper
 const TILT = Math.atan2(0.362, 0.932); // the panel leans back this far when the case sits flat
 
 export const STEP_DEG = 30; // 1P6T rotary switch: 6 stops, 30 degrees apart
-const angleFor = (position) => THREE.MathUtils.degToRad(-75 + STEP_DEG * position);
+// Position 1 points straight up; each further position is one stop to the left
+const angleFor = (position) => THREE.MathUtils.degToRad(-STEP_DEG * position);
 
 async function loadMesh(url) {
   const data = new Float32Array(await (await fetch(url)).arrayBuffer());
@@ -99,16 +100,16 @@ function buildKnob(plastic, metal) {
   wing.moveTo(-5, -8.5);
   wing.quadraticCurveTo(-5, -12.5, 0, -12.5);
   wing.quadraticCurveTo(5, -12.5, 5, -8.5);
-  wing.lineTo(2.6, 15);
-  wing.quadraticCurveTo(2.4, 18, 0, 18);
-  wing.quadraticCurveTo(-2.4, 18, -2.6, 15);
+  // tapers to a sharp point
+  wing.lineTo(0.35, 19.5);
+  wing.lineTo(-0.35, 19.5);
   wing.closePath();
   const pointer = new THREE.Mesh(
     new THREE.ExtrudeGeometry(wing, {
       depth: 11,
       bevelEnabled: true,
       bevelThickness: 1.4,
-      bevelSize: 1.2,
+      bevelSize: 0.9,
       bevelSegments: 4,
       curveSegments: 12
     }),
@@ -117,11 +118,12 @@ function buildKnob(plastic, metal) {
   pointer.position.z = 4.5;
   body.add(pointer);
 
+  // white indicator line along the top of the pointer
   const mark = new THREE.Mesh(
-    new THREE.BoxGeometry(1, 5.5, 0.3),
-    new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5 })
+    new THREE.BoxGeometry(0.8, 10, 0.3),
+    new THREE.MeshStandardMaterial({ color: 0xf4f4f4, roughness: 0.5 })
   );
-  mark.position.set(0, 14, 17);
+  mark.position.set(0, 12.5, 16.95);
   body.add(mark);
 
   body.traverse((o) => {
@@ -356,22 +358,28 @@ function createSimulator(container, callbacks) {
 
   const silver = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.36, metalness: 0.9, envMapIntensity: 2.2 });
   const black = new THREE.MeshStandardMaterial({ color: 0x29292c, roughness: 0.6 });
-  const gloss = new THREE.MeshStandardMaterial({ color: 0x0a0a0b, roughness: 0.3 });
+  const gloss = new THREE.MeshStandardMaterial({ color: 0x0a0a0b, roughness: 0.42 });
+  const brass = new THREE.MeshStandardMaterial({ color: 0xb48a3a, roughness: 0.35, metalness: 0.95, envMapIntensity: 1.8 });
   const steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.3, metalness: 0.9 });
 
-  loadMesh("/models/frame.bin").then((geometry) => {
+  const loading = [];
+  loading.push(loadMesh("/models/frame.bin").then((geometry) => {
     const mesh = new THREE.Mesh(geometry, silver);
     mesh.castShadow = mesh.receiveShadow = true;
     box.add(mesh);
-  });
-  loadMesh("/models/case.bin").then((geometry) => {
+  }));
+  loading.push(loadMesh("/models/case.bin").then((geometry) => {
     const mesh = new THREE.Mesh(geometry, black);
     mesh.castShadow = mesh.receiveShadow = true;
     box.add(mesh);
-  });
+  }));
 
   const loader = new THREE.TextureLoader();
-  const woodTexture = loader.load(woodUrl);
+  let woodReady;
+  loading.push(new Promise((resolve) => (woodReady = resolve)));
+  const woodTexture = loader.load(woodUrl, woodReady, undefined, woodReady);
+  let firstImageReady;
+  loading.push(new Promise((resolve) => (firstImageReady = resolve)));
   woodTexture.colorSpace = THREE.SRGBColorSpace;
   woodTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   box.add(buildWood(woodTexture));
@@ -425,7 +433,7 @@ function createSimulator(container, callbacks) {
   box.add(lcdBezel);
 
   const knobs = KNOBS.map(([x, y], index) => {
-    const knob = buildKnob(gloss, steel);
+    const knob = buildKnob(gloss, brass);
     knob.group.position.set(x, y, 0);
     knob.target = knob.body.rotation.z = -angleFor(0);
     knob.group.userData = { type: "knob", index };
@@ -452,12 +460,12 @@ function createSimulator(container, callbacks) {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(target);
   controls.enablePan = false;
-  controls.enableZoom = false; // the view always sizes itself to the window
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI / 2 + 0.05;
   const VIEWS = {
-    front: { azimuth: -0.62, polar: Math.PI / 2 - 0.36 }, // three-quarter view from the left, slightly above
+    isometric: { azimuth: -0.62, polar: Math.PI / 2 - 0.36 }, // three-quarter view from the left, slightly above
+    front: { azimuth: 0, polar: Math.PI / 2 - TILT }, // square on to the panel
     back: { azimuth: Math.PI, polar: Math.PI / 2 - 0.36 }
   };
   let distance = 900;
@@ -478,11 +486,13 @@ function createSimulator(container, callbacks) {
     controls.maxDistance = fit() * 1.6;
     camera.position.sub(target).multiplyScalar(distance / previous).add(target);
   };
-  place(VIEWS.front.azimuth, VIEWS.front.polar);
+  place(VIEWS.isometric.azimuth, VIEWS.isometric.polar);
   resize();
-  place(VIEWS.front.azimuth, VIEWS.front.polar);
-  const observer = new ResizeObserver(resize);
-  observer.observe(container);
+  place(VIEWS.isometric.azimuth, VIEWS.isometric.polar);
+  const observer = new ResizeObserver(() => {
+    resize();
+    fitWindow();
+  });
 
   // Pointer: knobs and the rocker take the gesture, everything else orbits
   const raycaster = new THREE.Raycaster();
@@ -511,8 +521,8 @@ function createSimulator(container, callbacks) {
     if (!point) return null;
     const local = box.worldToLocal(point);
     const degrees = THREE.MathUtils.radToDeg(Math.atan2(local.x - KNOBS[index][0], local.y - KNOBS[index][1]));
-    if (Math.abs(degrees) > 130) return null;
-    return THREE.MathUtils.clamp(Math.round((degrees + 75) / STEP_DEG), 0, 5);
+    if (degrees > 40 || degrees < -175) return null; // past the end stops
+    return THREE.MathUtils.clamp(Math.round(-degrees / STEP_DEG), 0, 5);
   };
 
   let gesture = null;
@@ -558,10 +568,11 @@ function createSimulator(container, callbacks) {
   element.addEventListener("pointercancel", onUp);
   controls.addEventListener("start", () => {
     move = null;
+    callbacks.current.onOrbit();
   });
 
-  // Keep the box centred vertically in the window from any angle: project its
-  // silhouette corners and slide the view by however far off-centre they sit.
+  // Size and centre the box for the window: measured once on the starting view
+  // whenever the window changes, so orbiting never rescales it.
   const OUTLINE = [
     [128, 5],
     [-128, 5],
@@ -570,36 +581,65 @@ function createSimulator(container, callbacks) {
     [83.3, -111.5],
     [123.9, -33.8]
   ].flatMap(([y, z]) => [new THREE.Vector3(-103, y, z), new THREE.Vector3(103, y, z)]);
-  const corner = new THREE.Vector3();
-  let offsetY = 0;
-  const FILL = 0.86; // share of the window height the box takes up, leaving room for the Flip control
-  const centre = () => {
+  let introScale = 0.8; // the box starts a little small and eases up to size once everything has loaded
+  const TOP = 30; // clear space kept above the box
+  const BAR = 64; // strip at the bottom of the window kept clear for the view buttons
+  const FILL = 0.95; // share of the space above that strip the box takes up
+  // zoom and vertical shift that make the box fill and sit centred in the space above the buttons, for one preset view
+  const measure = (name) => {
+    const { clientWidth: w, clientHeight: h } = container;
+    if (!w || !h) return { zoom: 1, offset: 0 };
+    box.updateMatrixWorld();
+    const probe = camera.clone();
+    probe.clearViewOffset();
+    probe.zoom = 1;
+    probe.position.setFromSphericalCoords(fit(), VIEWS[name].polar, VIEWS[name].azimuth).add(target);
+    probe.lookAt(target);
+    probe.updateMatrixWorld();
+    const corner = new THREE.Vector3();
+    const extent = () => {
+      probe.updateProjectionMatrix();
+      const e = { low: Infinity, high: -Infinity, left: Infinity, right: -Infinity };
+      for (const point of OUTLINE) {
+        corner.copy(point).applyMatrix4(box.matrixWorld).project(probe);
+        e.low = Math.min(e.low, corner.y);
+        e.high = Math.max(e.high, corner.y);
+        e.left = Math.min(e.left, corner.x);
+        e.right = Math.max(e.right, corner.x);
+      }
+      return e;
+    };
+    const loose = extent();
+    const room = Math.max(h - BAR - TOP, h * 0.5) / h;
+    probe.zoom = Math.min((2 * FILL * room) / (loose.high - loose.low), (2 * 0.94) / (loose.right - loose.left));
+    const sized = extent();
+    return { zoom: probe.zoom, offset: -((sized.low + sized.high) / 2) * (h / 2) + (BAR - TOP) / 2 };
+  };
+  let fitName = "isometric"; // the preset the window is currently sized for
+  let current = { zoom: 1, offset: 0 };
+  const applyFit = () => {
     const { clientWidth: w, clientHeight: h } = container;
     if (!w || !h) return;
-    box.updateMatrixWorld();
-    camera.updateMatrixWorld();
-    // two passes: size it to the window, then centre the result
-    for (const pass of ["zoom", "centre"]) {
-      let low = Infinity;
-      let high = -Infinity;
-      let left = Infinity;
-      let right = -Infinity;
-      for (const point of OUTLINE) {
-        corner.copy(point).applyMatrix4(box.matrixWorld).project(camera);
-        low = Math.min(low, corner.y);
-        high = Math.max(high, corner.y);
-        left = Math.min(left, corner.x);
-        right = Math.max(right, corner.x);
-      }
-      if (pass === "zoom") {
-        camera.zoom *= Math.min((2 * FILL) / (high - low), (2 * 0.94) / (right - left));
-      } else {
-        offsetY -= ((low + high) / 2) * (h / 2);
-      }
-      camera.setViewOffset(w, h, 0, offsetY, w, h);
-    }
+    camera.zoom = current.zoom * introScale;
+    camera.setViewOffset(w, h, 0, current.offset, w, h);
   };
+  const fitWindow = () => {
+    current = measure(fitName);
+    applyFit();
+  };
+  fitWindow();
+  observer.observe(container);
 
+  // Hold everything back until the meshes, wood and first picture are in, then fade and zoom in
+  let intro = null;
+  element.style.opacity = "0";
+  Promise.race([Promise.allSettled(loading), new Promise((resolve) => setTimeout(resolve, 8000))]).then(() => {
+    element.style.transition = "opacity 0.9s ease-out";
+    element.style.opacity = "1";
+    intro = { t: 0 };
+  });
+
+  let wasBehind = false;
   let frame;
   let last = performance.now();
   const tick = (now) => {
@@ -614,11 +654,27 @@ function createSimulator(container, callbacks) {
       const k = move.t < 0.5 ? 4 * move.t ** 3 : 1 - (-2 * move.t + 2) ** 3 / 2;
       distance = move.fromDistance + (move.toDistance - move.fromDistance) * k;
       place(move.fromAzimuth + (move.toAzimuth - move.fromAzimuth) * k, move.fromPolar + (move.toPolar - move.fromPolar) * k);
+      current = {
+        zoom: move.fromFit.zoom + (move.toFit.zoom - move.fromFit.zoom) * k,
+        offset: move.fromFit.offset + (move.toFit.offset - move.fromFit.offset) * k
+      };
+      applyFit();
       if (move.t === 1) move = null;
     } else {
       controls.update();
     }
-    centre();
+    if (intro) {
+      intro.t = Math.min(1, intro.t + dt / 1.2);
+      introScale = 0.8 + 0.2 * (1 - (1 - intro.t) ** 3);
+      applyFit();
+      if (intro.t === 1) intro = null;
+    }
+    // tell the page when the back of the case swings into view, or out of it
+    const behind = Math.abs(Math.atan2(camera.position.x - target.x, camera.position.z - target.z)) > 2.1;
+    if (behind !== wasBehind) {
+      wasBehind = behind;
+      callbacks.current.onFacing(behind);
+    }
     renderer.render(scene, camera);
   };
   frame = requestAnimationFrame(tick);
@@ -644,6 +700,7 @@ function createSimulator(container, callbacks) {
         return;
       }
       loader.load(url, (texture) => {
+        firstImageReady();
         if (shownUrl !== url) return texture.dispose();
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -651,11 +708,12 @@ function createSimulator(container, callbacks) {
         screenMaterial.map = texture;
         screenMaterial.color.set(0xffffff);
         screenMaterial.needsUpdate = true;
-      });
+      }, undefined, firstImageReady);
     },
     view(name) {
       const spherical = new THREE.Spherical().setFromVector3(camera.position.clone().sub(target));
       const to = VIEWS[name];
+      fitName = name;
       // take the short way round
       let toAzimuth = to.azimuth;
       while (toAzimuth - spherical.theta > Math.PI) toAzimuth -= Math.PI * 2;
@@ -667,7 +725,9 @@ function createSimulator(container, callbacks) {
         fromPolar: spherical.phi,
         toPolar: to.polar,
         fromDistance: spherical.radius,
-        toDistance: fit()
+        toDistance: fit(),
+        fromFit: { ...current },
+        toFit: measure(name)
       };
     },
     // true when the camera is looking at the back half of the box
@@ -685,11 +745,11 @@ function createSimulator(container, callbacks) {
   };
 }
 
-export default function Scene({ image, lcdLines, positions, mode, view, onDial, onDialClick, onMode }) {
+export default function Scene({ image, lcdLines, positions, mode, view, onDial, onDialClick, onMode, onOrbit, onFacing }) {
   const container = useRef(null);
   const simulator = useRef(null);
   const callbacks = useRef({});
-  callbacks.current = { onDial, onDialClick, onMode };
+  callbacks.current = { onDial, onDialClick, onMode, onOrbit, onFacing };
 
   useEffect(() => {
     simulator.current = createSimulator(container.current, callbacks);

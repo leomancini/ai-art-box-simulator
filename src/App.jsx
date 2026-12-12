@@ -49,10 +49,21 @@ function preload(url) {
 export default function App() {
   const [positions, setPositions] = useState([0, 0, 0]);
   const [mode, setMode] = useState(2);
-  const [view, setView] = useState({ name: "front" });
+  const [view, setView] = useState({ name: "isometric" });
+  const [selected, setSelected] = useState("isometric"); // cleared once the box is turned by hand
   const [screensaver, setScreensaver] = useState(null); // null or the combination being shown
   const [shown, setShown] = useState({ url: null, missing: false });
   const idleTimer = useRef();
+  // A line of text that briefly takes the place of the view buttons
+  const [hint, setHint] = useState(null);
+  const [hintShown, setHintShown] = useState(false);
+  const hintTimer = useRef();
+  const showHint = useCallback((text, ms) => {
+    setHint(text);
+    setHintShown(true);
+    clearTimeout(hintTimer.current);
+    hintTimer.current = setTimeout(() => setHintShown(false), ms);
+  }, []);
 
   const coords = screensaver || positions;
   const model = models[mode];
@@ -126,7 +137,10 @@ export default function App() {
 
   const changeMode = (next) => {
     wake();
-    if (next !== mode) click(0.55);
+    if (next !== mode) {
+      click(0.55);
+      showHint(`Model: ${models[next].name}`, 2500);
+    }
     setMode(next);
   };
 
@@ -148,14 +162,27 @@ export default function App() {
         onDial={setDial}
         onDialClick={clickDial}
         onMode={changeMode}
+        onOrbit={() => setSelected(null)}
+        onFacing={(behind) => (behind ? showHint("Press the switch to change the model", 4000) : setHintShown(false))}
       />
-      <button type="button" className="flip" onClick={() => setView({ name: view.name === "front" ? "back" : "front" })}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6" />
-          <path d="M18 2.5v4.2h-4.2M6 21.5v-4.2h4.2" />
-        </svg>
-        Flip
-      </button>
+      <p className={`hint${hintShown ? " shown" : ""}`} aria-live="polite">
+        {hint}
+      </p>
+      <nav className={`views${hintShown ? " hidden" : ""}`} aria-label="View">
+        {["isometric", "front", "back"].map((name) => (
+          <button
+            type="button"
+            key={name}
+            aria-pressed={selected === name}
+            onClick={() => {
+              setView({ name });
+              setSelected(name);
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </nav>
     </main>
   );
 }

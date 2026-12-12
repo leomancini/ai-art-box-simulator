@@ -40,39 +40,63 @@ body {
   outline: none;
 }
 
-.flip {
+.views {
   position: absolute;
   left: 50%;
-  bottom: 14px;
+  bottom: 18px;
   transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+  display: flex;
+  gap: 6px;
+  transition: opacity 0.35s ease;
+}
+
+.views.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* takes the buttons' place for a few seconds */
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  margin: 0;
+  padding: 8px 12px;
+  text-align: center;
+  font: 600 13px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #111;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.hint.shown {
+  opacity: 1;
+}
+
+.views button {
   padding: 8px 12px;
   border: 0;
   background: none;
-  color: #333;
+  color: #b0b0b0;
   font: 600 13px var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
 }
 
-.flip:hover {
-  color: #000;
+.views button:hover {
+  color: #666;
 }
 
-.flip:focus-visible {
+.views button[aria-pressed="true"] {
+  color: #111;
+}
+
+.views button:focus-visible {
   outline: 2px solid #7aa2ff;
   outline-offset: 2px;
-}
-
-.flip svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
