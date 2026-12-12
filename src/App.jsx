@@ -4,7 +4,6 @@ import { labels, models, imageUrl } from "./config";
 
 const SCREENSAVER_AFTER_MS = 5 * 60 * 1000; // same as the firmware
 const SCREENSAVER_INTERVAL_MS = 3000;
-const FADE_MS = 300; // matches the opacity transitions in index.css
 
 // A short mechanical click, synthesized so there is no audio file to load
 let audio;
@@ -68,13 +67,7 @@ export default function App() {
       hintShownRef.current = true;
       hintTimer.current = setTimeout(hideHint, ms);
     };
-    if (hintShownRef.current) {
-      // another line is up: let it fade out completely before this one fades in
-      setHintShown(false);
-      hintTimer.current = setTimeout(reveal, FADE_MS);
-    } else {
-      reveal();
-    }
+    reveal(); // if a line is already up, the text just swaps in place
   }, []);
   const hideHint = useCallback(() => {
     clearTimeout(hintTimer.current);
