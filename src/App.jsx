@@ -156,7 +156,7 @@ export default function App() {
     wake();
     if (next !== mode) {
       click(0.55);
-      showHint(`Model: ${models[next].name}`, 2500);
+      showHint(`${models[next].name} (${models[next].version})`, 3000);
     }
     setMode(next);
   };

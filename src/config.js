@@ -55,11 +55,13 @@ export const labels = [
 
 export const dialNames = ["Scene", "Style", "Subject"];
 
-// The three positions of the mode switch
+// The three positions of the mode switch. `version` is the model ID the
+// generator scripts called (ai-art-box-generator/scripts).
 export const models = [
-  { id: "dall-e-3", name: "DALL·E 3", maker: "OpenAI" },
-  { id: "nano-banana", name: "Nano Banana", maker: "Google" },
-  { id: "nano-banana-3", name: "Nano Banana 3", maker: "Google" }
+  { id: "dall-e-3", name: "DALL·E 3", version: "dall-e-3" },
+  // base scenes from Imagen 4, then restyled and edited by Nano Banana
+  { id: "nano-banana", name: "Imagen 4 + Nano Banana", version: "imagen-4.0 + gemini-2.5-flash-image" },
+  { id: "nano-banana-3", name: "Nano Banana 3", version: "gemini-nano-banana-3" }
 ];
 
 export const imageUrl = (model, [a, b, c]) =>
