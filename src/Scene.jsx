@@ -577,7 +577,7 @@ function createSimulator(container, callbacks) {
     [83.3, -111.5],
     [123.9, -33.8]
   ].flatMap(([y, z]) => [new THREE.Vector3(-103, y, z), new THREE.Vector3(103, y, z)]);
-  let introScale = 0.8; // the box starts a little small and eases up to size once everything has loaded
+  let introScale = 0.94; // the box starts a little small and eases up to size once everything has loaded
   const TOP = 30; // clear space kept above the box
   const BAR = 64; // strip at the bottom of the window kept clear for the view buttons
   const FILL = 0.95; // share of the space above that strip the box takes up
@@ -630,7 +630,7 @@ function createSimulator(container, callbacks) {
   let intro = null;
   element.style.opacity = "0";
   Promise.race([Promise.allSettled(loading), new Promise((resolve) => setTimeout(resolve, 8000))]).then(() => {
-    element.style.transition = "opacity 0.9s ease-out";
+    element.style.transition = "opacity 1.6s ease";
     element.style.opacity = "1";
     intro = { t: 0 };
   });
@@ -660,8 +660,8 @@ function createSimulator(container, callbacks) {
       controls.update();
     }
     if (intro) {
-      intro.t = Math.min(1, intro.t + dt / 1.2);
-      introScale = 0.8 + 0.2 * (1 - (1 - intro.t) ** 3);
+      intro.t = Math.min(1, intro.t + dt / 1.8);
+      introScale = 0.94 + 0.06 * (1 - (1 - intro.t) ** 3);
       applyFit();
       if (intro.t === 1) intro = null;
     }
