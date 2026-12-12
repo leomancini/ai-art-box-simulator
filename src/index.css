@@ -99,7 +99,13 @@ body {
   color: #111;
 }
 
+.views button {
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* keyboard focus shows as an underline rather than a ring */
 .views button:focus-visible {
-  outline: 2px solid #7aa2ff;
-  outline-offset: 2px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

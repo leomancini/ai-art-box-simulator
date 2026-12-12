@@ -646,7 +646,7 @@ function createSimulator(container, callbacks) {
     for (const knob of knobs) knob.body.rotation.z += (knob.target - knob.body.rotation.z) * ease;
     rocker.cap.rotation.y += (rocker.target - rocker.cap.rotation.y) * ease;
     if (move) {
-      move.t = Math.min(1, move.t + dt / 0.9);
+      move.t = Math.min(1, move.t + dt / 0.5);
       const k = move.t < 0.5 ? 4 * move.t ** 3 : 1 - (-2 * move.t + 2) ** 3 / 2;
       distance = move.fromDistance + (move.toDistance - move.fromDistance) * k;
       place(move.fromAzimuth + (move.toAzimuth - move.fromAzimuth) * k, move.fromPolar + (move.toPolar - move.fromPolar) * k);
