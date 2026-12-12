@@ -149,22 +149,13 @@ export default function App() {
         onDialClick={clickDial}
         onMode={changeMode}
       />
-      <div className="bar">
-        <button
-          type="button"
-          className="flip"
-          onClick={() => setView({ name: view.name === "front" ? "back" : "front" })}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6" />
-            <path d="M18 2.5v4.2h-4.2M6 21.5v-4.2h4.2" />
-          </svg>
-          Flip
-        </button>
-        <span className="model" aria-live="polite">
-          {model.name}
-        </span>
-      </div>
+      <button type="button" className="flip" onClick={() => setView({ name: view.name === "front" ? "back" : "front" })}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6" />
+          <path d="M18 2.5v4.2h-4.2M6 21.5v-4.2h4.2" />
+        </svg>
+        Flip
+      </button>
     </main>
   );
 }

@@ -140,6 +140,100 @@ function buildKnob(plastic, metal) {
   return { group, body, hit };
 }
 
+// Pan-head Phillips screw: a low dome with a tapered cross recess
+function buildScrew() {
+  const R = 3.5;
+  const size = 256;
+  const draw = (paint) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const g = canvas.getContext("2d");
+    g.translate(size / 2, size / 2);
+    g.scale(size / (2 * R), size / (2 * R)); // millimetres, origin at the centre
+    paint(g);
+    return new THREE.CanvasTexture(canvas);
+  };
+  // four arms, wide at the centre and narrowing to blunt tips
+  const cross = (g, grow = 0) => {
+    g.beginPath();
+    for (let arm = 0; arm < 4; arm++) {
+      g.save();
+      g.rotate((arm * Math.PI) / 2);
+      g.moveTo(-0.62 - grow, 0);
+      g.lineTo(-0.28 - grow, 2.15 + grow);
+      g.lineTo(0.28 + grow, 2.15 + grow);
+      g.lineTo(0.62 + grow, 0);
+      g.restore();
+    }
+    g.arc(0, 0, 0.75 + grow, 0, Math.PI * 2);
+  };
+  const color = draw((g) => {
+    g.fillStyle = "#d9dbde";
+    g.fillRect(-R, -R, 2 * R, 2 * R);
+    g.fillStyle = "#8d9094";
+    cross(g, 0.12); // worn edge of the recess
+    g.fill();
+    const depth = g.createRadialGradient(0, 0, 0, 0, 0, 2.2);
+    depth.addColorStop(0, "#050506");
+    depth.addColorStop(0.6, "#1d1e20");
+    depth.addColorStop(1, "#3a3c3f");
+    g.fillStyle = depth;
+    cross(g);
+    g.fill();
+  });
+  color.colorSpace = THREE.SRGBColorSpace;
+  const bump = draw((g) => {
+    g.fillStyle = "#fff";
+    g.fillRect(-R, -R, 2 * R, 2 * R);
+    g.filter = "blur(4px)";
+    const depth = g.createRadialGradient(0, 0, 0, 0, 0, 2.3);
+    depth.addColorStop(0, "#000");
+    depth.addColorStop(1, "#777");
+    g.fillStyle = depth;
+    cross(g);
+    g.fill();
+  });
+  const rough = draw((g) => {
+    g.fillStyle = "#555"; // polished head
+    g.fillRect(-R, -R, 2 * R, 2 * R);
+    g.fillStyle = "#fff"; // dull recess
+    cross(g);
+    g.fill();
+  });
+
+  const profile = [
+    [3.5, 0],
+    [3.35, 0.5],
+    [2.95, 1.0],
+    [2.2, 1.45],
+    [1.2, 1.7],
+    [0, 1.75]
+  ].map(([r, z]) => new THREE.Vector2(r, z));
+  const geometry = new THREE.LatheGeometry(profile, 40);
+  geometry.rotateX(Math.PI / 2);
+  // project the textures straight down onto the dome
+  const position = geometry.attributes.position;
+  const uv = geometry.attributes.uv;
+  for (let i = 0; i < position.count; i++) {
+    uv.setXY(i, position.getX(i) / (2 * R) + 0.5, position.getY(i) / (2 * R) + 0.5);
+  }
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(
+    geometry,
+    new THREE.MeshStandardMaterial({
+      map: color,
+      bumpMap: bump,
+      bumpScale: 3,
+      roughnessMap: rough,
+      roughness: 0.6,
+      metalness: 0.95,
+      envMapIntensity: 2
+    })
+  );
+  mesh.castShadow = true;
+  return mesh;
+}
+
 // Round 3-position rocker (I / O / II), as fitted to the back of the case
 function buildRocker(plastic) {
   const group = new THREE.Group();
@@ -260,7 +354,7 @@ function createSimulator(container, callbacks) {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const silver = new THREE.MeshStandardMaterial({ color: 0xa9acb0, roughness: 0.55, metalness: 0.1 });
+  const silver = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.36, metalness: 0.9, envMapIntensity: 2.2 });
   const black = new THREE.MeshStandardMaterial({ color: 0x29292c, roughness: 0.6 });
   const gloss = new THREE.MeshStandardMaterial({ color: 0x0a0a0b, roughness: 0.3 });
   const steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.3, metalness: 0.9 });
@@ -282,20 +376,12 @@ function createSimulator(container, callbacks) {
   woodTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   box.add(buildWood(woodTexture));
 
-  for (const [x, y] of SCREWS) {
-    const head = new THREE.Mesh(new THREE.SphereGeometry(3.4, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), steel);
-    head.rotation.x = Math.PI / 2;
-    head.scale.z = 0.45;
-    head.position.set(x, y, FRAME_FRONT_Z);
-    box.add(head);
-    const slots = new THREE.MeshStandardMaterial({ color: 0x2c2e30, roughness: 0.8 });
-    for (const turn of [0.35, 0.35 + Math.PI / 2]) {
-      const slot = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.7, 0.4), slots);
-      slot.position.set(x, y, FRAME_FRONT_Z + 1.45);
-      slot.rotation.z = turn;
-      box.add(slot);
-    }
-  }
+  SCREWS.forEach(([x, y], index) => {
+    const screw = buildScrew();
+    screw.position.set(x, y, FRAME_FRONT_Z);
+    screw.rotation.z = [0.4, 1.9, 1.1, 2.7][index]; // each driven to a different stop
+    box.add(screw);
+  });
 
   // 7 inch display, sitting just behind the wood
   const behind = -PLATE.t - 0.4;
@@ -357,7 +443,12 @@ function createSimulator(container, callbacks) {
   box.add(rocker.group);
 
   // Camera: orbit freely, with eased moves to the front and back views
-  const target = new THREE.Vector3(0, -8, -62);
+  const target = new THREE.Vector3(0, -4, -52);
+  const RADIUS = 192; // sphere that holds the whole box, so no view crops it
+  const fit = () => {
+    const half = THREE.MathUtils.degToRad(camera.fov / 2);
+    return RADIUS / Math.sin(Math.min(half, Math.atan(Math.tan(half) * camera.aspect)));
+  };
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(target);
   controls.enablePan = false;
@@ -365,8 +456,8 @@ function createSimulator(container, callbacks) {
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI / 2 + 0.05;
   const VIEWS = {
-    front: { azimuth: 0, polar: Math.PI / 2 - TILT },
-    back: { azimuth: Math.PI, polar: Math.PI / 2 - 0.36, zoom: 0.95 }
+    front: { azimuth: -0.62, polar: Math.PI / 2 - 0.36 }, // three-quarter view from the left, slightly above
+    back: { azimuth: Math.PI, polar: Math.PI / 2 - 0.36 }
   };
   let distance = 900;
   let move = null;
@@ -380,11 +471,10 @@ function createSimulator(container, callbacks) {
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    const half = THREE.MathUtils.degToRad(camera.fov / 2);
     const previous = distance;
-    distance = Math.max(150 / Math.tan(half), 122 / (Math.tan(half) * camera.aspect)) + 100;
-    controls.minDistance = distance * 0.55;
-    controls.maxDistance = distance * 1.8;
+    distance = fit();
+    controls.minDistance = fit() * 0.5;
+    controls.maxDistance = fit() * 1.6;
     camera.position.sub(target).multiplyScalar(distance / previous).add(target);
   };
   place(VIEWS.front.azimuth, VIEWS.front.polar);
@@ -528,7 +618,6 @@ function createSimulator(container, callbacks) {
       let toAzimuth = to.azimuth;
       while (toAzimuth - spherical.theta > Math.PI) toAzimuth -= Math.PI * 2;
       while (toAzimuth - spherical.theta < -Math.PI) toAzimuth += Math.PI * 2;
-      const half = THREE.MathUtils.degToRad(camera.fov / 2);
       move = {
         t: 0,
         fromAzimuth: spherical.theta,
@@ -536,7 +625,7 @@ function createSimulator(container, callbacks) {
         fromPolar: spherical.phi,
         toPolar: to.polar,
         fromDistance: spherical.radius,
-        toDistance: (Math.max(150 / Math.tan(half), 122 / (Math.tan(half) * camera.aspect)) + 100) * (to.zoom || 1)
+        toDistance: fit()
       };
     },
     // true when the camera is looking at the back half of the box
