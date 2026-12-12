@@ -452,6 +452,7 @@ function createSimulator(container, callbacks) {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(target);
   controls.enablePan = false;
+  controls.enableZoom = false; // the view always sizes itself to the window
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI / 2 + 0.05;
@@ -559,6 +560,46 @@ function createSimulator(container, callbacks) {
     move = null;
   });
 
+  // Keep the box centred vertically in the window from any angle: project its
+  // silhouette corners and slide the view by however far off-centre they sit.
+  const OUTLINE = [
+    [128, 5],
+    [-128, 5],
+    [-58, -175],
+    [64.4, -128.4],
+    [83.3, -111.5],
+    [123.9, -33.8]
+  ].flatMap(([y, z]) => [new THREE.Vector3(-103, y, z), new THREE.Vector3(103, y, z)]);
+  const corner = new THREE.Vector3();
+  let offsetY = 0;
+  const FILL = 0.86; // share of the window height the box takes up, leaving room for the Flip control
+  const centre = () => {
+    const { clientWidth: w, clientHeight: h } = container;
+    if (!w || !h) return;
+    box.updateMatrixWorld();
+    camera.updateMatrixWorld();
+    // two passes: size it to the window, then centre the result
+    for (const pass of ["zoom", "centre"]) {
+      let low = Infinity;
+      let high = -Infinity;
+      let left = Infinity;
+      let right = -Infinity;
+      for (const point of OUTLINE) {
+        corner.copy(point).applyMatrix4(box.matrixWorld).project(camera);
+        low = Math.min(low, corner.y);
+        high = Math.max(high, corner.y);
+        left = Math.min(left, corner.x);
+        right = Math.max(right, corner.x);
+      }
+      if (pass === "zoom") {
+        camera.zoom *= Math.min((2 * FILL) / (high - low), (2 * 0.94) / (right - left));
+      } else {
+        offsetY -= ((low + high) / 2) * (h / 2);
+      }
+      camera.setViewOffset(w, h, 0, offsetY, w, h);
+    }
+  };
+
   let frame;
   let last = performance.now();
   const tick = (now) => {
@@ -577,6 +618,7 @@ function createSimulator(container, callbacks) {
     } else {
       controls.update();
     }
+    centre();
     renderer.render(scene, camera);
   };
   frame = requestAnimationFrame(tick);
