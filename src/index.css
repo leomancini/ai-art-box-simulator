@@ -33,6 +33,9 @@ body {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  /* the ground shadow fades out before it reaches the buttons */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 78px), transparent calc(100% - 54px));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 78px), transparent calc(100% - 54px));
 }
 
 .stage canvas {
