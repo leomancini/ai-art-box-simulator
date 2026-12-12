@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Box from "./Box";
-import { prompts, labels, dialNames, models, imageUrl } from "./config";
+import { labels, dialNames, models, imageUrl } from "./config";
 
 const SCREENSAVER_AFTER_MS = 5 * 60 * 1000; // same as the firmware
 const SCREENSAVER_INTERVAL_MS = 3000;
@@ -49,7 +49,6 @@ function preload(url) {
 function ModelSwitch({ value, onChange }) {
   return (
     <div className="mode" role="radiogroup" aria-label="Image model">
-      <div className="mode-title">MODEL</div>
       <div className="mode-body">
         <button
           type="button"
@@ -180,23 +179,7 @@ export default function App() {
         dialLabels={dialNames}
       />
 
-      <div className="below">
-        <div className="tape">TURN DIALS TO CHANGE PROMPT</div>
-
-        <div className="controls">
-          <section className="placard">
-            <h1>AI ART BOX</h1>
-            <p className="prompt">
-              <span>{prompts[0][coords[0]]}</span>, in the style of a <span>{prompts[1][coords[1]]}</span>, with someone{" "}
-              <span>{prompts[2][coords[2]]}</span>.
-            </p>
-            <p className="meta">
-              {model.maker} {model.name} · image {coords[0] * 36 + coords[1] * 6 + coords[2] + 1} of 216
-            </p>
-          </section>
-          <ModelSwitch value={mode} onChange={changeMode} />
-        </div>
-      </div>
+      <ModelSwitch value={mode} onChange={changeMode} />
     </main>
   );
 }

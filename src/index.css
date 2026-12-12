@@ -27,14 +27,14 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  padding: 20px 16px 28px;
+  gap: 10px;
+  padding: 8px 12px 12px;
 }
 
 /* The box keeps its 206 x 256 mm proportions and fits the window height */
 .box {
   display: block;
-  height: min(calc(100dvh - 250px), 820px);
+  height: calc(100dvh - 100px);
   min-height: 380px;
   max-width: 100%;
   aspect-ratio: 218 / 270;
@@ -69,80 +69,17 @@ body {
   fill: #7d7d7d;
 }
 
-.below {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  width: min(100%, 640px);
-}
-
-/* label-maker strip, like the one on the plinth */
-.tape {
-  font: 600 12px var(--mono);
-  letter-spacing: 0.14em;
-  background: #fff;
-  padding: 5px 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
-}
-
-.controls {
-  display: flex;
-  align-items: stretch;
-  gap: 16px;
-  width: 100%;
-}
-
-.placard {
-  flex: 1;
-  background: #fbfafa;
-  padding: 14px 18px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
-}
-
-.placard h1 {
-  margin: 0 0 6px;
-  font: 700 15px var(--mono);
-  letter-spacing: 0.12em;
-}
-
-.prompt {
-  margin: 0 0 8px;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #444;
-}
-
-.prompt span {
-  color: #111;
-  font-weight: 600;
-}
-
-.meta {
-  margin: 0;
-  font: 11px var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #777;
-}
-
 /* 3-position slide switch on a black printed panel, like the case */
 .mode {
   flex: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 14px;
+  padding: 10px 12px 8px;
   border-radius: 8px;
   background: linear-gradient(#2c2c2e, #1a1a1b);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: #d9d9d9;
-}
-
-.mode-title {
-  font: 600 10px var(--mono);
-  letter-spacing: 0.2em;
-  color: #8c8c8c;
 }
 
 .mode-body {
@@ -219,15 +156,6 @@ body {
 }
 
 @media (max-width: 600px) {
-  .controls {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .placard {
-    width: 100%;
-  }
-
   .box {
     height: auto;
     width: 100%;
