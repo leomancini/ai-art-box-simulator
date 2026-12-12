@@ -47,12 +47,14 @@ body {
   transform: translateX(-50%);
   display: flex;
   gap: 6px;
-  transition: opacity 0.35s ease;
+  /* buttons and hint never overlap: one fades out fully, then the other fades in */
+  transition: opacity 0.3s ease 0.3s;
 }
 
 .views.hidden {
   opacity: 0;
   pointer-events: none;
+  transition-delay: 0s;
 }
 
 /* takes the buttons' place for a few seconds */
@@ -70,11 +72,12 @@ body {
   color: #111;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.3s ease;
 }
 
 .hint.shown {
   opacity: 1;
+  transition-delay: 0.3s;
 }
 
 .views button {

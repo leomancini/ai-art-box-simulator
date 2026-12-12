@@ -556,11 +556,7 @@ function createSimulator(container, callbacks) {
     gesture = null;
     controls.enabled = true;
     if (done.type === "knob" && !done.moved) callbacks.current.onDialClick(done.index);
-    if (done.type === "rocker" && !done.moved) {
-      // press the left end for I, the right end for II, the middle for O
-      const x = rocker.group.worldToLocal(done.point.clone()).x;
-      callbacks.current.onMode(x < -3.2 ? 0 : x > 3.2 ? 2 : 1);
-    }
+    if (done.type === "rocker" && !done.moved) callbacks.current.onMode(); // any press steps to the next model
   };
   element.addEventListener("pointerdown", onDown, true);
   element.addEventListener("pointermove", onMove);

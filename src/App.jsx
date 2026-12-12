@@ -4,6 +4,7 @@ import { labels, models, imageUrl } from "./config";
 
 const SCREENSAVER_AFTER_MS = 5 * 60 * 1000; // same as the firmware
 const SCREENSAVER_INTERVAL_MS = 3000;
+const FADE_MS = 300; // matches the opacity transitions in index.css
 
 // A short mechanical click, synthesized so there is no audio file to load
 let audio;
@@ -58,11 +59,27 @@ export default function App() {
   const [hint, setHint] = useState(null);
   const [hintShown, setHintShown] = useState(false);
   const hintTimer = useRef();
+  const hintShownRef = useRef(false);
   const showHint = useCallback((text, ms) => {
-    setHint(text);
-    setHintShown(true);
     clearTimeout(hintTimer.current);
-    hintTimer.current = setTimeout(() => setHintShown(false), ms);
+    const reveal = () => {
+      setHint(text);
+      setHintShown(true);
+      hintShownRef.current = true;
+      hintTimer.current = setTimeout(hideHint, ms);
+    };
+    if (hintShownRef.current) {
+      // another line is up: let it fade out completely before this one fades in
+      setHintShown(false);
+      hintTimer.current = setTimeout(reveal, FADE_MS);
+    } else {
+      reveal();
+    }
+  }, []);
+  const hideHint = useCallback(() => {
+    clearTimeout(hintTimer.current);
+    hintShownRef.current = false;
+    setHintShown(false);
   }, []);
 
   const coords = screensaver || positions;
@@ -161,9 +178,9 @@ export default function App() {
         view={view}
         onDial={setDial}
         onDialClick={clickDial}
-        onMode={changeMode}
+        onMode={() => changeMode((mode + 1) % models.length)}
         onOrbit={() => setSelected(null)}
-        onFacing={(behind) => (behind ? showHint("Press the switch to change the model", 4000) : setHintShown(false))}
+        onFacing={(behind) => (behind ? showHint("Press the switch to change the model", 4000) : hideHint())}
       />
       <p className={`hint${hintShown ? " shown" : ""}`} aria-live="polite">
         {hint}
