@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Box from "./Box";
-import { labels, dialNames, models, imageUrl } from "./config";
+import Scene from "./Scene";
+import { labels, models, imageUrl } from "./config";
 
 const SCREENSAVER_AFTER_MS = 5 * 60 * 1000; // same as the firmware
 const SCREENSAVER_INTERVAL_MS = 3000;
@@ -46,40 +46,10 @@ function preload(url) {
   return preloaded.get(url);
 }
 
-function ModelSwitch({ value, onChange }) {
-  return (
-    <div className="mode" role="radiogroup" aria-label="Image model">
-      <div className="mode-body">
-        <button
-          type="button"
-          className="mode-slot"
-          aria-label="Next model"
-          onClick={() => onChange((value + 1) % models.length)}
-        >
-          <span className="mode-nub" style={{ transform: `translateX(${value * 100}%)` }} />
-        </button>
-        <div className="mode-labels">
-          {models.map((model, index) => (
-            <button
-              type="button"
-              key={model.id}
-              role="radio"
-              aria-checked={index === value}
-              className={index === value ? "on" : ""}
-              onClick={() => onChange(index)}
-            >
-              {model.name}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function App() {
   const [positions, setPositions] = useState([0, 0, 0]);
   const [mode, setMode] = useState(2);
+  const [view, setView] = useState({ name: "front" });
   const [screensaver, setScreensaver] = useState(null); // null or the combination being shown
   const [shown, setShown] = useState({ url: null, missing: false });
   const idleTimer = useRef();
@@ -169,17 +139,32 @@ export default function App() {
 
   return (
     <main className="page">
-      <Box
+      <Scene
         image={shown.url}
-        missing={shown.missing}
         lcdLines={lcdLines}
         positions={positions}
+        mode={mode}
+        view={view}
         onDial={setDial}
         onDialClick={clickDial}
-        dialLabels={dialNames}
+        onMode={changeMode}
       />
-
-      <ModelSwitch value={mode} onChange={changeMode} />
+      <div className="bar">
+        <button
+          type="button"
+          className="flip"
+          onClick={() => setView({ name: view.name === "front" ? "back" : "front" })}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6" />
+            <path d="M18 2.5v4.2h-4.2M6 21.5v-4.2h4.2" />
+          </svg>
+          Flip
+        </button>
+        <span className="model" aria-live="polite">
+          {model.name}
+        </span>
+      </div>
     </main>
   );
 }

@@ -22,150 +22,74 @@ body {
 }
 
 .page {
-  min-height: 100%;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 8px 12px 12px;
+  padding: 0 0 14px;
 }
 
-/* The box keeps its 206 x 256 mm proportions and fits the window height */
-.box {
-  display: block;
-  height: calc(100dvh - 100px);
-  min-height: 380px;
-  max-width: 100%;
-  aspect-ratio: 218 / 270;
+/* The 3D view fills the window above the button bar */
+.stage {
+  flex: 1;
+  width: 100%;
+  min-height: 320px;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.knob {
-  cursor: grab;
-  touch-action: none;
+.stage canvas {
+  display: block;
   outline: none;
 }
 
-.knob:active {
-  cursor: grabbing;
-}
-
-.knob:focus-visible > circle:last-child {
-  stroke: #fff;
-  stroke-width: 0.6;
-  stroke-dasharray: 1.5 1.5;
-}
-
-.knob-body {
-  transform-origin: 0 0;
-  transition: transform 0.12s cubic-bezier(0.3, 1.5, 0.6, 1);
-}
-
-.no-image {
-  font: 600 4.2px var(--mono);
-  letter-spacing: 0.3px;
-  fill: #7d7d7d;
-}
-
-/* 3-position slide switch on a black printed panel, like the case */
-.mode {
-  flex: none;
+.bar {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px 8px;
-  border-radius: 8px;
-  background: linear-gradient(#2c2c2e, #1a1a1b);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  color: #d9d9d9;
+  align-items: center;
+  gap: 14px;
 }
 
-.mode-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 246px;
-}
-
-.mode-slot {
-  display: block;
-  width: 100%;
-  height: 26px;
-  padding: 3px;
-  border: 0;
-  border-radius: 4px;
-  cursor: pointer;
-  /* stamped metal switch body */
-  background: linear-gradient(#8f9296, #c9ccd0 45%, #a1a4a8);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
-  position: relative;
-}
-
-.mode-slot::before {
-  content: "";
-  position: absolute;
-  inset: 6px 10px;
-  border-radius: 2px;
-  background: #060606;
-  box-shadow: inset 0 1px 2px #000;
-}
-
-.mode-nub {
-  position: relative;
-  display: block;
-  width: 33.333%;
-  height: 100%;
-  transition: transform 0.1s ease-out;
-}
-
-.mode-nub::after {
-  content: "";
-  position: absolute;
-  inset: 1px 30%;
-  border-radius: 2px;
-  background: repeating-linear-gradient(90deg, #111 0 2px, #3d3d3f 2px 4px);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), inset 0 0 0 1px #000;
-}
-
-.mode-labels {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.mode-labels button {
-  border: 0;
-  background: none;
-  padding: 2px 0;
-  cursor: pointer;
-  font: 600 9.5px var(--mono);
-  letter-spacing: 0.04em;
+.model {
+  font: 600 12px var(--mono);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  white-space: nowrap;
-  color: #777;
+  color: #555;
 }
 
-.mode-labels button.on {
+.flip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #1c1c1e;
   color: #fff;
+  font: 600 13px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
 }
 
-.mode button:focus-visible {
+.flip:hover {
+  background: #333336;
+}
+
+.flip:focus-visible {
   outline: 2px solid #7aa2ff;
   outline-offset: 2px;
 }
 
-@media (max-width: 600px) {
-  .box {
-    height: auto;
-    width: 100%;
-    min-height: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .knob-body,
-  .mode-nub {
-    transition: none;
-  }
+.flip svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
