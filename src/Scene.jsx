@@ -238,7 +238,7 @@ function createSimulator(container, callbacks) {
   const camera = new THREE.PerspectiveCamera(28, 1, 10, 5000);
 
   const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-  sun.position.set(-220, 520, 420);
+  sun.position.set(-40, 820, 160);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -320, right: 320, top: 320, bottom: -320, near: 50, far: 1500 });
