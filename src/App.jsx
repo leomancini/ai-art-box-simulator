@@ -147,12 +147,14 @@ export default function App() {
     [setDial]
   );
 
-  // Keys 1, 2 and 3 step the three dials, like clicking them
+  // Keys 1, 2 and 3 step the three dials, like clicking them; 4 presses the model switch
+  const nextMode = useRef(() => {});
   useEffect(() => {
     const onKey = (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
       const dial = ["1", "2", "3"].indexOf(event.key);
       if (dial >= 0) clickDial(dial);
+      if (event.key === "4") nextMode.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -166,6 +168,8 @@ export default function App() {
     }
     setMode(next);
   };
+
+  nextMode.current = () => changeMode((mode + 1) % models.length);
 
   const lcdLines = [
     screensaver ? "*** SCREEN-SAVER ***" : "*** INTER-ACTIVE ***",
@@ -184,7 +188,7 @@ export default function App() {
         view={view}
         onDial={setDial}
         onDialClick={clickDial}
-        onMode={() => changeMode((mode + 1) % models.length)}
+        onMode={() => nextMode.current()}
         onOrbit={() => setSelected(null)}
         onFacing={(behind) => (behind ? showHint(INSTRUCTION, 2000) : hideHint())}
       />
