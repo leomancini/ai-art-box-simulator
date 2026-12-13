@@ -42,8 +42,14 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 150px;
+  height: 62px; /* stays below the box in the full views */
   pointer-events: none;
+  transition: height 0.5s ease;
+}
+
+/* the close-up runs the panel off the bottom, so there the blur reaches further up */
+.page.close .blur {
+  height: 150px;
 }
 
 .blur i {
