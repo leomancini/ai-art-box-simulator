@@ -190,7 +190,6 @@ export default function App() {
         onOrbit={() => setSelected(null)}
         onFacing={(behind) => (behind ? showHint(INSTRUCTION, 2000) : hideHint())}
       />
-      <div className="fade" />
       <div className="blur">
         <i />
         <i />
