@@ -3,11 +3,11 @@
 # Safe to re-run: files that already exist are skipped.
 #   dall-e-3       <- Drive: Mode 1: Open AI – DALL-E/Low-Res
 #   nano-banana    <- Drive: Mode 2: Google – Imagen & Nano Banana/final
-#   nano-banana-3  <- ../ai-art-box-generator/generated-images/nano-banana-3/2-subjects
+#   nano-banana-3  <- ../ai-art-box-generator/generated-images/nano-banana-3/final
 set -e
 cd "$(dirname "$0")/.."
 DRIVE="${DRIVE:-$HOME/Library/CloudStorage/GoogleDrive-leo@leomancinidesign.com/My Drive/🎨 Design/Design Play/AI Art Box/Images (1)}"
-NB3="${NB3:-../ai-art-box-generator/generated-images/nano-banana-3/2-subjects}"
+NB3="${NB3:-../ai-art-box-generator/generated-images/nano-banana-3/final}"
 
 sync() { # name, source dir
   mkdir -p "public/images/$1"
