@@ -53,7 +53,7 @@ export default function App() {
   const [mode, setMode] = useState(2);
   const [view, setView] = useState({ name: "isometric" });
   const [selected, setSelected] = useState("isometric"); // cleared once the box is turned by hand
-  const [screensaver, setScreensaver] = useState(null); // null or the combination being shown
+  const [screensaver, setScreensaver] = useState([0, 0, 0]); // null or the combination being shown; the box starts in screensaver mode
   const [shown, setShown] = useState({ url: null, missing: false });
   const idleTimer = useRef();
   // A line of text that briefly takes the place of the view buttons
@@ -112,10 +112,8 @@ export default function App() {
   const positionsRef = useRef(positions);
   positionsRef.current = positions;
 
-  useEffect(() => {
-    wake();
-    return () => clearTimeout(idleTimer.current);
-  }, [wake]);
+  // starts in the screensaver, so there is nothing to wake until a control is touched
+  useEffect(() => () => clearTimeout(idleTimer.current), []);
 
   // Screensaver walks through all 216 combinations in order
   useEffect(() => {
