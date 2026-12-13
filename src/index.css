@@ -139,7 +139,7 @@ body {
   margin: 0;
   padding: 8px 12px;
   text-align: center;
-  font: 600 13px var(--mono);
+  font: 500 13px var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #111;
@@ -164,7 +164,7 @@ body {
   border: 0;
   background: none;
   color: #b0b0b0;
-  font: 600 13px var(--mono);
+  font: 500 13px var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
