@@ -162,7 +162,7 @@ export default function App() {
     wake();
     if (next !== mode) {
       click(0.55);
-      showHint(models[next].version, 3000);
+      showHint(models[next].version, 1500);
     }
     setMode(next);
   };
@@ -186,7 +186,7 @@ export default function App() {
         onDialClick={clickDial}
         onMode={() => changeMode((mode + 1) % models.length)}
         onOrbit={() => setSelected(null)}
-        onFacing={(behind) => (behind ? showHint(INSTRUCTION, 4000) : hideHint())}
+        onFacing={(behind) => (behind ? showHint(INSTRUCTION, 2000) : hideHint())}
       />
       <p className={`hint${hintShown ? " shown" : ""}${hint === INSTRUCTION ? " instruction" : ""}`} aria-live="polite">
         {hint}
