@@ -474,7 +474,7 @@ function createSimulator(container, callbacks) {
     front: { azimuth: 0, polar: Math.PI / 2 - TILT }, // square on to the panel
     back: { azimuth: Math.PI, polar: Math.PI / 2 - 0.36 },
     // close-up, square on: the picture and the prompt display under it, the knobs out of frame
-    screens: { azimuth: 0, polar: Math.PI / 2 - TILT, around: BOTH_SCREENS, top: 44, bar: 104 }
+    screen: { azimuth: 0, polar: Math.PI / 2 - TILT, around: BOTH_SCREENS, top: 22, bar: 104 }
   };
   let distance = 900;
   let move = null;
@@ -500,6 +500,8 @@ function createSimulator(container, callbacks) {
   const observer = new ResizeObserver(() => {
     resize();
     fitWindow();
+    // resizing clears the canvas, so draw again before the browser paints or it flickers
+    renderer.render(scene, camera);
   });
 
   // Pointer: knobs and the rocker take the gesture, everything else orbits

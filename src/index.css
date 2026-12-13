@@ -43,53 +43,68 @@ body {
   right: 0;
   bottom: 0;
   pointer-events: none;
-  transition: opacity 0.4s ease;
 }
 
 .fade {
   height: 78px;
   background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 24px);
+  transition: opacity 0.3s ease 0.35s; /* comes back once the close-up has pulled away */
 }
 
 /* in the close-up the panel runs under the buttons, so it melts into a blur instead:
-   three layers, each stronger and starting lower, make the blur build up smoothly */
+   three layers, each stronger and starting lower, make the blur build up smoothly.
+   The blur itself is what animates, growing from nothing, so it eases in with the zoom */
 .blur {
   height: 150px;
-  opacity: 0;
 }
 
 .blur i {
   position: absolute;
   inset: 0;
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  transition: backdrop-filter 0.5s ease, -webkit-backdrop-filter 0.5s ease;
 }
 
 .blur i:nth-child(1) {
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
   mask-image: linear-gradient(to bottom, transparent, #000 45%);
 }
 
 .blur i:nth-child(2) {
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   -webkit-mask-image: linear-gradient(to bottom, transparent 25%, #000 70%);
   mask-image: linear-gradient(to bottom, transparent 25%, #000 70%);
 }
 
 .blur i:nth-child(3) {
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
   -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000 95%);
   mask-image: linear-gradient(to bottom, transparent 50%, #000 95%);
 }
 
+/* no white over the panel: it goes at once, and the blur grows in over the zoom */
 .page.close .fade {
   opacity: 0;
+  transition: opacity 0.12s ease;
 }
 
-.page.close .blur {
-  opacity: 1;
+.page.close .blur i {
+  transition-duration: 0.9s;
+  transition-delay: 0.15s;
+}
+
+.page.close .blur i:nth-child(1) {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.page.close .blur i:nth-child(2) {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.page.close .blur i:nth-child(3) {
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }
 
 /* over the blurred panel the buttons and hint read in white */

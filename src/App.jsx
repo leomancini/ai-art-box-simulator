@@ -179,7 +179,7 @@ export default function App() {
   ];
 
   return (
-    <main className={`page${view.name === "screens" ? " close" : ""}`}>
+    <main className={`page${view.name === "screen" ? " close" : ""}`}>
       <Scene
         image={shown.url}
         lcdLines={lcdLines}
@@ -202,7 +202,7 @@ export default function App() {
         {hint}
       </p>
       <nav className={`views${hintShown ? " hidden" : ""}`} aria-label="View">
-        {["isometric", "front", "screens", "back"].map((name) => (
+        {["isometric", "front", "screen", "back"].map((name) => (
           <button
             type="button"
             key={name}
