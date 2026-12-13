@@ -46,6 +46,8 @@ function preload(url) {
   return preloaded.get(url);
 }
 
+const INSTRUCTION = "Press the switch to change the model";
+
 export default function App() {
   const [positions, setPositions] = useState([0, 0, 0]);
   const [mode, setMode] = useState(2);
@@ -145,6 +147,17 @@ export default function App() {
     [setDial]
   );
 
+  // Keys 1, 2 and 3 step the three dials, like clicking them
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+      const dial = ["1", "2", "3"].indexOf(event.key);
+      if (dial >= 0) clickDial(dial);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [clickDial]);
+
   const changeMode = (next) => {
     wake();
     if (next !== mode) {
@@ -173,13 +186,13 @@ export default function App() {
         onDialClick={clickDial}
         onMode={() => changeMode((mode + 1) % models.length)}
         onOrbit={() => setSelected(null)}
-        onFacing={(behind) => (behind ? showHint("Press the switch to change the model", 4000) : hideHint())}
+        onFacing={(behind) => (behind ? showHint(INSTRUCTION, 4000) : hideHint())}
       />
-      <p className={`hint${hintShown ? " shown" : ""}`} aria-live="polite">
+      <p className={`hint${hintShown ? " shown" : ""}${hint === INSTRUCTION ? " instruction" : ""}`} aria-live="polite">
         {hint}
       </p>
       <nav className={`views${hintShown ? " hidden" : ""}`} aria-label="View">
-        {["isometric", "front", "back"].map((name) => (
+        {["isometric", "front", "screen", "prompt", "back"].map((name) => (
           <button
             type="button"
             key={name}

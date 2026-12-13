@@ -51,7 +51,7 @@ body {
   display: flex;
   gap: 6px;
   /* buttons and hint never overlap: one fades out fully, then the other fades in */
-  transition: opacity 0.3s ease 0.3s;
+  transition: opacity 0.15s ease 0.15s;
 }
 
 .views.hidden {
@@ -75,12 +75,17 @@ body {
   color: #111;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.15s ease;
+}
+
+/* instructions sit back in gray; a model name reads in black */
+.hint.instruction {
+  color: #b0b0b0;
 }
 
 .hint.shown {
   opacity: 1;
-  transition-delay: 0.3s;
+  transition-delay: 0.15s;
 }
 
 .views button {

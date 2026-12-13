@@ -466,7 +466,10 @@ function createSimulator(container, callbacks) {
   const VIEWS = {
     isometric: { azimuth: -0.62, polar: Math.PI / 2 - 0.36 }, // three-quarter view from the left, slightly above
     front: { azimuth: 0, polar: Math.PI / 2 - TILT }, // square on to the panel
-    back: { azimuth: Math.PI, polar: Math.PI / 2 - 0.36 }
+    back: { azimuth: Math.PI, polar: Math.PI / 2 - 0.36 },
+    // close-ups, square on: the picture, and the prompt display under it
+    screen: { azimuth: 0, polar: Math.PI / 2 - TILT, around: SCREEN, margin: 16 },
+    prompt: { azimuth: 0, polar: Math.PI / 2 - TILT, around: LCD, margin: 14 }
   };
   let distance = 900;
   let move = null;
@@ -593,10 +596,17 @@ function createSimulator(container, callbacks) {
     probe.lookAt(target);
     probe.updateMatrixWorld();
     const corner = new THREE.Vector3();
+    // a close-up is framed around its cutout in the panel rather than the whole box
+    const { around, margin = 0 } = VIEWS[name];
+    const outline = around
+      ? [-1, 1].flatMap((sx) =>
+          [-1, 1].map((sy) => new THREE.Vector3(around.x + sx * (around.w / 2 + margin), around.y + sy * (around.h / 2 + margin), FRAME_FRONT_Z))
+        )
+      : OUTLINE;
     const extent = () => {
       probe.updateProjectionMatrix();
       const e = { low: Infinity, high: -Infinity, left: Infinity, right: -Infinity };
-      for (const point of OUTLINE) {
+      for (const point of outline) {
         corner.copy(point).applyMatrix4(box.matrixWorld).project(probe);
         e.low = Math.min(e.low, corner.y);
         e.high = Math.max(e.high, corner.y);
