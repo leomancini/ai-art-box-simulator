@@ -179,7 +179,7 @@ export default function App() {
   ];
 
   return (
-    <main className="page">
+    <main className={`page${view.name === "screens" ? " close" : ""}`}>
       <Scene
         image={shown.url}
         lcdLines={lcdLines}
@@ -192,6 +192,12 @@ export default function App() {
         onOrbit={() => setSelected(null)}
         onFacing={(behind) => (behind ? showHint(INSTRUCTION, 2000) : hideHint())}
       />
+      <div className="fade" />
+      <div className="blur">
+        <i />
+        <i />
+        <i />
+      </div>
       <p className={`hint${hintShown ? " shown" : ""}${hint === INSTRUCTION ? " instruction" : ""}`} aria-live="polite">
         {hint}
       </p>
@@ -201,7 +207,8 @@ export default function App() {
             type="button"
             key={name}
             aria-pressed={selected === name}
-            onClick={() => {
+            onClick={(event) => {
+              event.currentTarget.blur(); // no focus state: only the selected view is marked
               setView({ name });
               setSelected(name);
             }}

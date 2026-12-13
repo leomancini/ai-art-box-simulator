@@ -33,9 +33,81 @@ body {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  /* the ground shadow fades out before it reaches the buttons */
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 78px), transparent calc(100% - 54px));
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 78px), transparent calc(100% - 54px));
+}
+
+/* the ground shadow fades to white before it reaches the buttons */
+.fade,
+.blur {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.fade {
+  height: 78px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 24px);
+}
+
+/* in the close-up the panel runs under the buttons, so it melts into a blur instead:
+   three layers, each stronger and starting lower, make the blur build up smoothly */
+.blur {
+  height: 150px;
+  opacity: 0;
+}
+
+.blur i {
+  position: absolute;
+  inset: 0;
+}
+
+.blur i:nth-child(1) {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  mask-image: linear-gradient(to bottom, transparent, #000 45%);
+}
+
+.blur i:nth-child(2) {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 25%, #000 70%);
+  mask-image: linear-gradient(to bottom, transparent 25%, #000 70%);
+}
+
+.blur i:nth-child(3) {
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000 95%);
+  mask-image: linear-gradient(to bottom, transparent 50%, #000 95%);
+}
+
+.page.close .fade {
+  opacity: 0;
+}
+
+.page.close .blur {
+  opacity: 1;
+}
+
+/* over the blurred panel the buttons and hint read in white */
+.page.close .views button {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.page.close .views button:hover {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.page.close .views button[aria-pressed="true"],
+.page.close .hint {
+  color: #fff;
+}
+
+.page.close .hint.instruction {
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .stage canvas {
@@ -89,6 +161,7 @@ body {
 }
 
 .views button {
+  transition: color 0.3s ease;
   padding: 8px 12px;
   border: 0;
   background: none;
@@ -112,8 +185,3 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* keyboard focus shows as an underline rather than a ring */
-.views button:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}

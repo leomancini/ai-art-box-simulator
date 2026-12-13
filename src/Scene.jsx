@@ -21,11 +21,11 @@ const SCREWS = [
   [93.4, -118.4]
 ];
 const FRAME_FRONT_Z = 5;
-// the picture and the prompt display together, for the close-up view
+// the top of the box down to just under the prompt display, for the close-up view
 const BOTH_SCREENS = (() => {
-  const top = SCREEN.y + SCREEN.h / 2;
-  const bottom = LCD.y - LCD.h / 2;
-  return { x: 0, y: (top + bottom) / 2, w: Math.max(SCREEN.w, LCD.w), h: top - bottom };
+  const top = 128; // top edge of the frame
+  const bottom = LCD.y - LCD.h / 2 - 12;
+  return { x: 0, y: (top + bottom) / 2, w: 206, h: top - bottom };
 })();
 // Case faces, measured from the mesh: outward normal and distance from origin
 const BOTTOM = { normal: [0, -0.932, -0.362], d: 122.92 };
@@ -473,8 +473,8 @@ function createSimulator(container, callbacks) {
     isometric: { azimuth: -0.62, polar: Math.PI / 2 - 0.36 }, // three-quarter view from the left, slightly above
     front: { azimuth: 0, polar: Math.PI / 2 - TILT }, // square on to the panel
     back: { azimuth: Math.PI, polar: Math.PI / 2 - 0.36 },
-    // close-up, square on: the picture and the prompt display under it
-    screens: { azimuth: 0, polar: Math.PI / 2 - TILT, around: BOTH_SCREENS, margin: 12 }
+    // close-up, square on: the picture and the prompt display under it, the knobs out of frame
+    screens: { azimuth: 0, polar: Math.PI / 2 - TILT, around: BOTH_SCREENS, top: 44, bar: 104 }
   };
   let distance = 900;
   let move = null;
@@ -621,10 +621,12 @@ function createSimulator(container, callbacks) {
       return e;
     };
     const loose = extent();
-    const room = Math.max(h - BAR - TOP, h * 0.5) / h;
+    const top = VIEWS[name].top ?? TOP; // a close-up keeps more clear space under the top of the window
+    const bar = VIEWS[name].bar ?? BAR; // and more under it, where the panel blurs away
+    const room = Math.max(h - bar - top, h * 0.5) / h;
     probe.zoom = Math.min((2 * FILL * room) / (loose.high - loose.low), (2 * 0.94) / (loose.right - loose.left));
     const sized = extent();
-    return { zoom: probe.zoom, offset: -((sized.low + sized.high) / 2) * (h / 2) + (BAR - TOP) / 2 };
+    return { zoom: probe.zoom, offset: -((sized.low + sized.high) / 2) * (h / 2) + (bar - top) / 2 };
   };
   let fitName = "isometric"; // the preset the window is currently sized for
   let current = { zoom: 1, offset: 0 };
