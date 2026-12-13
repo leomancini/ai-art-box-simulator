@@ -192,7 +192,7 @@ export default function App() {
         {hint}
       </p>
       <nav className={`views${hintShown ? " hidden" : ""}`} aria-label="View">
-        {["isometric", "front", "screen", "prompt", "back"].map((name) => (
+        {["isometric", "front", "screens", "back"].map((name) => (
           <button
             type="button"
             key={name}

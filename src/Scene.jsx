@@ -21,6 +21,12 @@ const SCREWS = [
   [93.4, -118.4]
 ];
 const FRAME_FRONT_Z = 5;
+// the picture and the prompt display together, for the close-up view
+const BOTH_SCREENS = (() => {
+  const top = SCREEN.y + SCREEN.h / 2;
+  const bottom = LCD.y - LCD.h / 2;
+  return { x: 0, y: (top + bottom) / 2, w: Math.max(SCREEN.w, LCD.w), h: top - bottom };
+})();
 // Case faces, measured from the mesh: outward normal and distance from origin
 const BOTTOM = { normal: [0, -0.932, -0.362], d: 122.92 };
 const BACK_NORMAL = new THREE.Vector3(0, 0.362, -0.932).normalize();
@@ -467,9 +473,8 @@ function createSimulator(container, callbacks) {
     isometric: { azimuth: -0.62, polar: Math.PI / 2 - 0.36 }, // three-quarter view from the left, slightly above
     front: { azimuth: 0, polar: Math.PI / 2 - TILT }, // square on to the panel
     back: { azimuth: Math.PI, polar: Math.PI / 2 - 0.36 },
-    // close-ups, square on: the picture, and the prompt display under it
-    screen: { azimuth: 0, polar: Math.PI / 2 - TILT, around: SCREEN, margin: 16 },
-    prompt: { azimuth: 0, polar: Math.PI / 2 - TILT, around: LCD, margin: 14 }
+    // close-up, square on: the picture and the prompt display under it
+    screens: { azimuth: 0, polar: Math.PI / 2 - TILT, around: BOTH_SCREENS, margin: 12 }
   };
   let distance = 900;
   let move = null;
