@@ -53,6 +53,15 @@ export default function App() {
   const [mode, setMode] = useState(2);
   const [view, setView] = useState({ name: "isometric" });
   const [selected, setSelected] = useState("isometric"); // cleared once the box is turned by hand
+  // On a tall, narrow window the close-up is limited by width, so the panel stops short of the
+  // buttons and they keep their usual colors; only a wider window runs the panel under them.
+  const [wide, setWide] = useState(() => window.matchMedia("(min-aspect-ratio: 1/1)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(min-aspect-ratio: 1/1)");
+    const onChange = () => setWide(query.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
   const [screensaver, setScreensaver] = useState([0, 0, 0]); // null or the combination being shown; the box starts in screensaver mode
   const [shown, setShown] = useState({ url: null, missing: false });
   const idleTimer = useRef();
@@ -177,7 +186,7 @@ export default function App() {
   ];
 
   return (
-    <main className={`page${view.name === "screen" ? " close" : ""}`}>
+    <main className={`page${view.name === "screen" && wide ? " close" : ""}`}>
       <Scene
         image={shown.url}
         lcdLines={lcdLines}

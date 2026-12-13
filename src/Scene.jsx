@@ -623,8 +623,11 @@ function createSimulator(container, callbacks) {
       return e;
     };
     const loose = extent();
-    const top = VIEWS[name].top ?? TOP; // a close-up keeps more clear space under the top of the window
-    const bar = VIEWS[name].bar ?? BAR; // and more under it, where the panel blurs away
+    const top = h < 480 ? 12 : VIEWS[name].top ?? TOP; // a close-up keeps more clear space under the top of the window
+    // more under a close-up, where the panel blurs away; and on a phone, the home indicator's strip
+    const inset = parseFloat(getComputedStyle(container.parentElement).paddingBottom) || 0;
+    const compact = h < 480; // a phone on its side: the buttons sit lower, so the box can use more height
+    const bar = (VIEWS[name].bar ?? BAR) - (compact ? 18 : 0) + inset;
     const room = Math.max(h - bar - top, h * 0.5) / h;
     probe.zoom = Math.min((2 * FILL * room) / (loose.high - loose.low), (2 * 0.94) / (loose.right - loose.left));
     const sized = extent();
